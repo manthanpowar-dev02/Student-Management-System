@@ -1,0 +1,126 @@
+@model IEnumerable<StudentManagementSystem.Models.Student>
+@{
+    ViewData["Title"] = "Students";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">All Students</h4>
+        <small class="text-muted">@Model.Count() student(s) found</small>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-person-plus-fill me-1"></i> Add Student
+    </a>
+</div>
+
+<!-- Search & Filters -->
+<div class="card mb-4 p-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Search</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" name="search" value="@ViewBag.Search"
+                       class="form-control" placeholder="Name, email, roll number…" />
+            </div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Department</label>
+            <select name="departmentId" class="form-select" asp-items="ViewBag.Departments">
+                <option value="">All Departments</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Status</label>
+            <select name="status" class="form-select">
+                <option value="">All</option>
+                @foreach (var s in Enum.GetValues<StudentManagementSystem.Models.StudentStatus>())
+                {
+                    <option value="@s" selected="@(ViewBag.Status?.ToString() == s.ToString())">@s</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Filter</button>
+        </div>
+        <div class="col-md-1">
+            <a asp-action="Index" class="btn btn-outline-secondary w-100" title="Clear">✕</a>
+        </div>
+    </form>
+</div>
+
+<!-- Table -->
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Student</th>
+                    <th>Roll No.</th>
+                    <th>Department</th>
+                    <th>Academic Year</th>
+                    <th>Status</th>
+                    <th>Enrolled</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var student in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+                                     style="width:36px;height:36px;font-weight:700;font-size:.85rem;flex-shrink:0">
+                                    @student.FirstName[0]@student.LastName[0]
+                                </div>
+                                <div>
+                                    <div class="fw-semibold">@student.FullName</div>
+                                    <small class="text-muted">@student.Email</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td><code class="small">@student.RollNumber</code></td>
+                        <td>@student.Department?.Name</td>
+                        <td>@student.AcademicYear</td>
+                        <td>
+                            @{
+                                var badgeClass = student.Status switch {
+                                    StudentManagementSystem.Models.StudentStatus.Active    => "bg-success-subtle text-success",
+                                    StudentManagementSystem.Models.StudentStatus.Graduated => "bg-info-subtle text-info",
+                                    StudentManagementSystem.Models.StudentStatus.Suspended => "bg-danger-subtle text-danger",
+                                    _                                                       => "bg-secondary-subtle text-secondary"
+                                };
+                            }
+                            <span class="badge @badgeClass rounded-pill px-2">@student.Status</span>
+                        </td>
+                        <td><small class="text-muted">@student.EnrollmentDate.ToString("dd MMM yyyy")</small></td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@student.StudentId"
+                               class="btn btn-sm btn-outline-secondary me-1" title="View">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a asp-action="Edit" asp-route-id="@student.StudentId"
+                               class="btn btn-sm btn-outline-primary me-1" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@student.StudentId"
+                               class="btn btn-sm btn-outline-danger" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="bi bi-person-x display-6 d-block mb-2"></i>
+                            No students found. <a asp-action="Create">Add one?</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

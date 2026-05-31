@@ -1,0 +1,20 @@
+## .NET
+bin/
+obj/
+publish/
+*.user
+*.suo
+.vs/
+appsettings.Development.json
+
+## Packages
+packages/
+*.nupkg
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Logs
+*.log
+logs/

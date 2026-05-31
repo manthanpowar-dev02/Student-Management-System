@@ -1,0 +1,103 @@
+@model StudentManagementSystem.Models.Student
+@{
+    ViewData["Title"] = "Add Student";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Add New Student</h4>
+        <small class="text-muted">Fill in all required fields</small>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Back to List
+    </a>
+</div>
+
+<div class="card p-4">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+
+        <h6 class="fw-semibold text-muted mb-3 border-bottom pb-2">Personal Information</h6>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label asp-for="FirstName" class="form-label fw-semibold"></label>
+                <input asp-for="FirstName" class="form-control" placeholder="e.g. Manthan" />
+                <span asp-validation-for="FirstName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="LastName" class="form-label fw-semibold"></label>
+                <input asp-for="LastName" class="form-control" placeholder="e.g. Powar" />
+                <span asp-validation-for="LastName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label fw-semibold"></label>
+                <input asp-for="Email" class="form-control" placeholder="student@example.com" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Phone" class="form-label fw-semibold"></label>
+                <input asp-for="Phone" class="form-control" placeholder="10-digit mobile number" />
+                <span asp-validation-for="Phone" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="DateOfBirth" class="form-label fw-semibold"></label>
+                <input asp-for="DateOfBirth" class="form-control" type="date" />
+                <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Address" class="form-label fw-semibold"></label>
+                <input asp-for="Address" class="form-control" placeholder="Full address" />
+                <span asp-validation-for="Address" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <h6 class="fw-semibold text-muted mb-3 border-bottom pb-2">Academic Information</h6>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label asp-for="DepartmentId" class="form-label fw-semibold">Department</label>
+                <select asp-for="DepartmentId" class="form-select" asp-items="ViewBag.DepartmentId">
+                    <option value="">— Select Department —</option>
+                </select>
+                <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="AcademicYear" class="form-label fw-semibold"></label>
+                <select asp-for="AcademicYear" class="form-select">
+                    <option value="">— Select Year —</option>
+                    <option>First Year</option>
+                    <option>Second Year</option>
+                    <option>Third Year</option>
+                    <option>Fourth Year</option>
+                </select>
+                <span asp-validation-for="AcademicYear" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="EnrollmentDate" class="form-label fw-semibold"></label>
+                <input asp-for="EnrollmentDate" class="form-control" type="date" />
+                <span asp-validation-for="EnrollmentDate" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Status" class="form-label fw-semibold"></label>
+                <select asp-for="Status" class="form-select"
+                        asp-items="Html.GetEnumSelectList<StudentManagementSystem.Models.StudentStatus>()">
+                </select>
+            </div>
+            <div class="col-12">
+                <label asp-for="Notes" class="form-label fw-semibold"></label>
+                <textarea asp-for="Notes" class="form-control" rows="2"
+                          placeholder="Optional notes about this student…"></textarea>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-person-check-fill me-1"></i> Save Student
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

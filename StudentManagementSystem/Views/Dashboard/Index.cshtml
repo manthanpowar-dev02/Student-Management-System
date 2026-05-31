@@ -1,0 +1,103 @@
+@model StudentManagementSystem.Services.DashboardStats
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">📊 Dashboard</h2>
+    <span class="text-muted small">Last updated: @DateTime.Now.ToString("dd MMM yyyy, HH:mm")</span>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="display-6 fw-bold text-primary">@Model.TotalStudents</div>
+            <div class="text-muted small mt-1">Total Students</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="display-6 fw-bold text-success">@Model.ActiveStudents</div>
+            <div class="text-muted small mt-1">Active Students</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="display-6 fw-bold text-info">@Model.TotalCourses</div>
+            <div class="text-muted small mt-1">Total Courses</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="display-6 fw-bold text-warning">@Model.NewThisMonth</div>
+            <div class="text-muted small mt-1">New This Month</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-3">
+            <h6 class="fw-semibold mb-3">Students by Department</h6>
+            <canvas id="deptChart" height="200"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-3">
+            <h6 class="fw-semibold mb-3">Students by Status</h6>
+            <canvas id="statusChart" height="200"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="card border-0 shadow-sm p-3">
+    <h6 class="fw-semibold mb-3">Recent Activity</h6>
+    @if (Model.RecentActivities?.Any() == true)
+    {
+        <ul class="list-unstyled mb-0">
+            @foreach (var act in Model.RecentActivities)
+            {
+                <li class="d-flex align-items-center gap-2 py-2 border-bottom">
+                    <span class="badge bg-primary-subtle text-primary">@act.Type</span>
+                    <span class="small">@act.Description</span>
+                    <span class="text-muted small ms-auto">@act.TimeAgo</span>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p class="text-muted small mb-0">No recent activity.</p>
+    }
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const deptData   = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.StudentsByDepartment));
+    const statusData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.StudentsByStatus));
+
+    new Chart(document.getElementById('deptChart'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(deptData),
+            datasets: [{ label: 'Students', data: Object.values(deptData),
+                         backgroundColor: '#4F8EF7', borderRadius: 6 }]
+        },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(statusData),
+            datasets: [{ data: Object.values(statusData),
+                         backgroundColor: ['#4F8EF7','#5FC87A','#F5A623','#F0725A','#A78BFA'] }]
+        },
+        options: { plugins: { legend: { position: 'bottom' } } }
+    });
+</script>
+}

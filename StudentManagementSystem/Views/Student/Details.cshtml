@@ -1,0 +1,119 @@
+@model StudentManagementSystem.Models.Student
+@{
+    ViewData["Title"] = "Student Profile";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Student Profile</h4>
+        <small class="text-muted">Roll No: @Model.RollNumber</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.StudentId" class="btn btn-primary">
+            <i class="bi bi-pencil me-1"></i> Edit
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Profile card -->
+    <div class="col-md-4">
+        <div class="card p-4 text-center">
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-3"
+                 style="width:80px;height:80px;font-size:2rem;font-weight:800;">
+                @Model.FirstName[0]@Model.LastName[0]
+            </div>
+            <h5 class="fw-bold mb-1">@Model.FullName</h5>
+            <p class="text-muted small mb-2">@Model.Email</p>
+            @{
+                var badgeClass = Model.Status switch {
+                    StudentManagementSystem.Models.StudentStatus.Active    => "bg-success-subtle text-success",
+                    StudentManagementSystem.Models.StudentStatus.Graduated => "bg-info-subtle text-info",
+                    StudentManagementSystem.Models.StudentStatus.Suspended => "bg-danger-subtle text-danger",
+                    _                                                       => "bg-secondary-subtle text-secondary"
+                };
+            }
+            <span class="badge @badgeClass rounded-pill px-3 py-1">@Model.Status</span>
+
+            <hr class="my-3" />
+            <div class="text-start">
+                <div class="mb-2 small"><i class="bi bi-telephone text-muted me-2"></i>@Model.Phone</div>
+                <div class="mb-2 small"><i class="bi bi-geo-alt text-muted me-2"></i>@Model.Address</div>
+                <div class="mb-2 small"><i class="bi bi-calendar3 text-muted me-2"></i>DOB: @Model.DateOfBirth.ToString("dd MMM yyyy")</div>
+                <div class="small"><i class="bi bi-person-badge text-muted me-2"></i>Age: @Model.Age years</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Academic details -->
+    <div class="col-md-8">
+        <div class="card p-4 mb-4">
+            <h6 class="fw-semibold mb-3 border-bottom pb-2">Academic Information</h6>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <small class="text-muted d-block">Department</small>
+                    <span class="fw-semibold">@Model.Department?.Name</span>
+                </div>
+                <div class="col-sm-6">
+                    <small class="text-muted d-block">Academic Year</small>
+                    <span class="fw-semibold">@Model.AcademicYear</span>
+                </div>
+                <div class="col-sm-6">
+                    <small class="text-muted d-block">Roll Number</small>
+                    <code class="fw-semibold">@Model.RollNumber</code>
+                </div>
+                <div class="col-sm-6">
+                    <small class="text-muted d-block">Enrollment Date</small>
+                    <span class="fw-semibold">@Model.EnrollmentDate.ToString("dd MMM yyyy")</span>
+                </div>
+                <div class="col-12">
+                    <small class="text-muted d-block">Notes</small>
+                    <span class="fw-semibold">@(string.IsNullOrEmpty(Model.Notes) ? "—" : Model.Notes)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enrollments -->
+        <div class="card p-4 mb-4">
+            <h6 class="fw-semibold mb-3 border-bottom pb-2">
+                Enrolled Courses
+                <span class="badge bg-primary-subtle text-primary rounded-pill ms-1">@Model.Enrollments?.Count</span>
+            </h6>
+            @if (Model.Enrollments?.Any() == true)
+            {
+                <ul class="list-unstyled mb-0">
+                    @foreach (var e in Model.Enrollments)
+                    {
+                        <li class="d-flex align-items-center gap-2 py-2 border-bottom">
+                            <i class="bi bi-journal-bookmark text-primary"></i>
+                            <span class="fw-semibold small">@e.Course?.CourseName</span>
+                            <code class="small text-muted">@e.Course?.CourseCode</code>
+                            <span class="badge bg-secondary-subtle text-secondary rounded-pill ms-auto">@e.Status</span>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="text-muted small mb-0">No courses enrolled yet.</p>
+            }
+        </div>
+
+        <!-- Meta -->
+        <div class="card p-3">
+            <div class="row g-2 text-center">
+                <div class="col-6 border-end">
+                    <small class="text-muted d-block">Created</small>
+                    <small class="fw-semibold">@Model.CreatedAt.ToString("dd MMM yyyy, HH:mm")</small>
+                </div>
+                <div class="col-6">
+                    <small class="text-muted d-block">Last Updated</small>
+                    <small class="fw-semibold">@Model.UpdatedAt.ToString("dd MMM yyyy, HH:mm")</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

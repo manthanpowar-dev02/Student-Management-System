@@ -1,0 +1,37 @@
+name: Build & Test
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+
+    - name: Restore dependencies
+      run: dotnet restore StudentManagementSystem/StudentManagementSystem.csproj
+
+    - name: Run unit tests
+      run: dotnet test StudentManagementSystem.Tests/StudentManagementSystem.Tests.csproj --no-restore --configuration Release
+
+    - name: Build
+      run: dotnet build StudentManagementSystem/StudentManagementSystem.csproj --no-restore --configuration Release
+
+    - name: Publish (artifact)
+      run: dotnet publish StudentManagementSystem/StudentManagementSystem.csproj -c Release -o ./publish
+
+    - name: Upload build artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: student-management-system
+        path: ./publish
